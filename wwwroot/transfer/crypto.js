@@ -224,7 +224,8 @@ export async function decryptFile(blob, privateKeyJwk, options = {}) {
     if (done !== size)
         throw fail('crypto.sizeMismatch', 'The decrypted size does not match the metadata.');
     return {
-        blob: new Blob(parts, { type: metadata.type || 'application/octet-stream' }),
+        // The sender picks metadata.type. A blob URL runs in the opening page's origin, so never render it.
+        blob: new Blob(parts, { type: 'application/octet-stream' }),
         name: sanitizeName(metadata.name),
         type: metadata.type || 'application/octet-stream',
         size

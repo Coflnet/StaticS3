@@ -40,6 +40,16 @@ test('round-trips a single chunk file', async () => {
     assert.deepEqual(new Uint8Array(await opened.blob.arrayBuffer()), content);
 });
 
+test('the opened blob is a plain download whatever type the sender chose', async () => {
+    const keys = await generateKeyPair();
+    for (const type of ['text/html', 'image/svg+xml']) {
+        const sealed = await encryptFile(asFile('<b>x</b>', 'page.html', type), keys.publicKey);
+        const opened = await decryptFile(sealed, keys.privateKeyJwk);
+        assert.equal(opened.blob.type, 'application/octet-stream');
+        assert.equal(opened.type, type);
+    }
+});
+
 test('round-trips a file spanning many chunks', async () => {
     const keys = await generateKeyPair();
     const content = bytes(5000, 3);
